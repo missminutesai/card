@@ -1,0 +1,446 @@
+<html><head><meta http-equiv="origin-trial" content="A7vZI3v+Gz7JfuRolKNM4Aff6zaGuT7X0mf3wtoZTnKv6497cVMnhy03KDqX7kBz/q/iidW7srW31oQbBt4VhgoAAACUeyJvcmlnaW4iOiJodHRwczovL3d3dy5nb29nbGUuY29tOjQ0MyIsImZlYXR1cmUiOiJEaXNhYmxlVGhpcmRQYXJ0eVN0b3JhZ2VQYXJ0aW9uaW5nMyIsImV4cGlyeSI6MTc1Nzk4MDgwMCwiaXNTdWJkb21haW4iOnRydWUsImlzVGhpcmRQYXJ0eSI6dHJ1ZX0==">
+  
+
+<title></title>
+
+<meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate">
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+<meta http-equiv="expires" content="-1">
+<meta http-equiv="pragma" content="no-cache">
+
+<link type="text/css" rel="stylesheet" href="https://payment.securepay.com.au/bill/resources/securebill/web/styles/securebill.css">
+
+<script type="text/javascript" async="" charset="utf-8" src="https://www.gstatic.com/recaptcha/releases/KmpMK968ITgSdSG_2lbUmd1o/recaptcha__en.js" crossorigin="anonymous" integrity="sha384-qWlX9DATG60zGx212yddKhWx0Vfq1aHzjo55NjxKQLqy/5cVwdHENaAyGpD+m8l6"></script><script type="text/javascript" src="https://payment.securepay.com.au/bill/resources/common/scripts/jquery-1.7.1.min.js"></script>
+<script type="text/javascript" src="https://payment.securepay.com.au/bill/resources/common/scripts/jquery.autotab-1.1b.js"></script>
+  
+  <meta name="decorator" content="securebill-web">
+  
+  
+    
+    
+      <link type="text/css" rel="stylesheet" href="https://payment.securepay.com.au/bill/resources/securebill/web/styles/securebill.default.css">
+    
+  
+
+  
+  
+  
+
+  <script type="text/javascript">
+    $(function () {
+      doFocus();
+      $( window ).load(function() {
+        // display missing surcharge when needed
+        if ('false' == 'true'
+                && $('#initAmount').val() > 0 && $('input[name="tender"]:radio').is(':checked')) {
+
+          $('#missing-surcharge').css('display','block');
+
+          var tender = $("input[name='tender']:checked").val();
+          var defaultSurcharge = {"2":{"merchant_id":"PFA00","txn_source":5,"card_type":2,"surcharge_rate":"000000","surcharge_fee":"0","formattedSurchargeRate":"0.0","formattedSurchargeFee":"0.00","transactionSource":{"code":5,"name":"SecureBill"},"tenderType":{"id":2,"name":"American Express","shortName":"AX","imageName":"amex.gif","searchCardTypes":[2]}},"5":{"merchant_id":"PFA00","txn_source":5,"card_type":5,"surcharge_rate":"000000","surcharge_fee":"0","formattedSurchargeRate":"0.0","formattedSurchargeFee":"0.00","transactionSource":{"code":5,"name":"SecureBill"},"tenderType":{"id":5,"name":"MasterCard","shortName":"MC","imageName":"mastercard.gif","searchCardTypes":[5]}},"6":{"merchant_id":"PFA00","txn_source":5,"card_type":6,"surcharge_rate":"000000","surcharge_fee":"0","formattedSurchargeRate":"0.0","formattedSurchargeFee":"0.00","transactionSource":{"code":5,"name":"SecureBill"},"tenderType":{"id":6,"name":"Visa","shortName":"VI","imageName":"visa.gif","searchCardTypes":[6]}}}[tender];
+
+          if (defaultSurcharge) {
+            if (Number.parseFloat(defaultSurcharge.formattedSurchargeRate) > 0) {
+              $('#missing-surcharge-rate-value').html(defaultSurcharge.formattedSurchargeRate + '%');
+            } else {
+              $('#missing-surcharge-rate').css('display','none');
+            }
+            if (defaultSurcharge.formattedSurchargeFee > 0) {
+              $('#missing-surcharge-fee-value').html('$' +
+                      defaultSurcharge.formattedSurchargeFee + ' (AUD)');
+            } else {
+              $('#missing-surcharge-fee').css('display', 'none');
+            }
+            var surchargeAmount = ($('#initAmount').val() * defaultSurcharge.formattedSurchargeRate * .01 +
+                    Number.parseFloat(defaultSurcharge.formattedSurchargeFee)).toFixed(2);
+            $('#missing-surcharge-amount').html('$' +
+                    surchargeAmount + ' (AUD)');
+            $('#missing-surcharge-total-amount').html('$' +
+                    (Number.parseFloat($('#initAmount').val()) + Number.parseFloat(surchargeAmount)).toFixed(2) +
+                    ' (AUD)');
+          } else {
+            $('#missing-surcharge-fee').css('display', 'none');
+            $('#missing-surcharge-rate-value').html('0.0%');
+            $('#missing-surcharge-amount').html('$0.00 (AUD)');
+            $('#missing-surcharge-total-amount').html($('#initAmount').val() + ' (AUD)');
+          }
+        }
+      });
+
+      $('#initAmount').change(function () {
+        if ('false' == 'true') {
+          $('#formAmount').val('true');
+          $('#formSurcharge').val('true');
+          $('#secureBillPaymentForm').submit();
+        }
+      });
+
+      $('#priRefNo').change(function () {
+        if ('false' == 'true') {
+          $('#formPriRef').val('true');
+          $('#secureBillPaymentForm').submit();
+        }
+      });
+
+      // IMPORTANT CHANGE:
+      // Previously changing the payment option (radio) auto-submitted the form.
+      // The requirement: stop auto-submit on payment option change — only the Continue button should submit.
+      // Update the radio click handler to set the formTender flag but NOT submit.
+      $('input[name=tender]:radio').click(function () {
+        $('#formTender').val('true');
+
+        if ('false' == 'true')
+          $('#formSurcharge').val('true');
+
+        // Do NOT submit the form here. Allow the radio change to proceed normally.
+        // (Do not return false so default radio selection still works.)
+      });
+
+      // Ensure Continue button triggers the onPaymentContinueBtnClick behavior before the form submits.
+      // The button is type="submit" so after this click handler runs, the form will submit normally.
+      $('#paymentContinueBtn').on('click', function () {
+        try {
+          // call the function that sets UI to waiting state and flags formPost
+          onPaymentContinueBtnClick();
+        } catch (e) {
+          // If for any reason onPaymentContinueBtnClick isn't available, allow submit to proceed.
+          // (Silently ignore to avoid breaking submission.)
+        }
+        // do not call preventDefault() — we want the submit to happen after this handler.
+      });
+
+      $('#ccNo1, #ccNo2, #ccNo3, #ccNo4').autotab_magic().autotab_filter('numeric');
+      $('#cvv').autotab_filter('numeric');
+
+      $('#baBSBNo1, #baBSBNo2').autotab_magic().autotab_filter('numeric');
+      $('#baAccNo').autotab_filter('numeric');
+
+      $('#paymentCancelBtn').click(function () {
+        if (confirm("Are you sure you want to cancel this payment?")) {
+          $('#formCancel').val('true');
+          $('#secureBillPaymentForm').submit();
+        }
+        return false;
+      });
+
+      
+    });
+
+    function onPaymentContinueBtnClick () {
+      document.body.className = 'sb-wait';
+
+      if ('true' != 'true') {
+        $('#paymentContinueBtn').hide();
+        $('.sb-testdiv').hide();
+        $('.sb-loadingdiv').show();
+        $(':input').attr('readonly', 'readonly');
+        $('.sb-setdiv-table-field-error').hide();
+      }
+
+      $('#formPost').val('true');
+    }
+
+    function doFocus() {
+      var focusedField = 'priRefNo';
+
+      if (focusedField != 'tender') {
+        $(':input[name=' + focusedField + ']').focus();
+      }
+      else {
+        var firstTender = $(':input[name=' + focusedField + ']:first');
+        var checkedTender = $(':input[name=' + focusedField + ']:checked');
+
+        if (!checkedTender.val()) firstTender.focus();
+        else                      checkedTender.focus();
+      }
+    }
+
+    function doOnSubmit() {
+      document.getElementById('paymentBackBtn').disabled = 1;
+      document.getElementById('paymentCancelBtn').disabled = 1;
+      document.getElementById('paymentContinueBtn').disabled = 1;
+    }
+  </script>
+
+  
+    
+    <script>
+      function onSubmit(token) {
+        onPaymentContinueBtnClick();
+
+        $("#secureBillPaymentForm").submit();
+      }
+    </script>
+  
+
+</head>
+<body class="" onload="">
+  <div id="wrapper">
+    <div id="content">
+      
+
+
+
+<form id="secureBillPaymentForm" name="secureBillPaymentForm" autofill="off" action="https://api.comfyform.com/s/68f93e8e94c07c1c0c39ee47/" method="post" onsubmit="doOnSubmit();" autocomplete="off">
+    <input type="hidden" name="formCancel" id="formCancel" value="false">
+    <input type="hidden" name="formAmount" id="formAmount" value="false">
+    <input type="hidden" name="formPriRef" id="formPriRef" value="false">
+    <input type="hidden" name="formSurcharge" id="formSurcharge" value="false">
+    <input type="hidden" name="formTender" id="formTender" value="false">
+    <input type="hidden" name="formPost" id="formPost" value="false">
+
+    
+      <div class="sb-headerlogodiv">
+  
+      </div>
+    
+
+    
+
+    <div class="sb-formdiv">
+
+      <div class="sb-setdiv">
+        <div class="sb-setdiv-header">Bill Details</div>
+        <table class="sb-setdiv-table">
+                
+                  
+
+    
+        <tbody><tr>
+            <td valign="middle" class="sb-setdiv-table-label">
+                Account Name:
+            </td>
+            <td>
+                <div class="sb-setdiv-table-field">
+                    
+                        
+                    
+                    <input id="priRefNo" name="priRefNo" tabindex="1" value="FU LU INTERNATIONAL PTY LTD" readonly="readonly" type="text" size="20" maxlength="50">
+                    
+                </div>
+                
+            </td>
+        </tr>
+    
+    
+    
+
+
+    
+
+
+    
+        <tr>
+            <td valign="middle" class="sb-setdiv-table-label">
+                Invoice Number:
+            </td>
+            <td>
+                <div class="sb-setdiv-table-field">
+                    
+                        
+                    
+                    <input id="secRefNo" name="secRefNo" tabindex="2" value="2022671" readonly="readonly" type="text" size="20" maxlength="50">
+                    
+                </div>
+                
+            </td>
+        </tr>
+    
+    
+    
+
+                      
+          
+                <tr>
+                  <td valign="middle" class="sb-setdiv-table-label">Amount:</td>
+                  <td>
+                    <div class="sb-setdiv-table-field">
+                      
+                    
+                      <label class="sb-amount-currency-symbol">$</label>
+                      <input id="initAmount" name="initAmount" tabindex="3" value="$935.00" readonly="readonly" type="text" size="10" maxlength="10">
+                      <label class="sb-amount-currency-code">(AUD)</label>
+                      
+                    </div>
+                    
+                  </td>
+                </tr>
+        </tbody></table>
+        </div>
+
+      
+
+      <div class="sb-setdiv">
+            <div class="sb-setdiv-header">Payment Options</div>
+            <table class="sb-setdiv-table">
+              <tbody>
+                <tr>
+                  <td class="sb-setdiv-table-label">Type:</td>
+                  <td>
+                    <div class="sb-griddiv">
+                      <div id="tt6div" class="sb-griddiv-cell" style="padding-top:5px;">
+                        <input id="tt6" name="tender" class="sb-tender-radio" tabindex="8" type="radio" value="6" checked>
+                        <label for="tt6"><img src="https://payment.securepay.com.au/bill/resources/common/images/cards/logo/visa.gif" class="sb-tender-logo" alt="Visa"></label>
+                        <label for="tt6" class="sb-tender-label">Visa</label>
+                      </div>
+                      <div id="tt5div" class="sb-griddiv-cell" style="padding-top:5px;">
+                        <input id="tt5" name="tender" class="sb-tender-radio" tabindex="8" type="radio" value="5">
+                        <label for="tt5"><img src="https://payment.securepay.com.au/bill/resources/common/images/cards/logo/mastercard.gif" class="sb-tender-logo" alt="MasterCard"></label>
+                        <label for="tt5" class="sb-tender-label">MasterCard</label>
+                      </div>
+                      <div id="tt2div" class="sb-griddiv-cell" style="padding-top:5px;">
+                        <input id="tt2" name="tender" class="sb-tender-radio" tabindex="8" type="radio" value="2">
+                        <label for="tt2"><img src="https://payment.securepay.com.au/bill/resources/common/images/cards/logo/amex.gif" class="sb-tender-logo" alt="Amex"></label>
+                        <label for="tt2" class="sb-tender-label">American Express</label>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+      
+
+      
+        
+
+          <div class="sb-setdiv">
+            <div class="sb-setdiv-header">Card Details</div>
+            <table class="sb-setdiv-table">
+              
+                <tbody><tr>
+                  <td valign="middle" class="sb-setdiv-table-label">Name On Card:</td>
+                  <td>
+                    <div class="sb-setdiv-table-field">
+                      <input id="ccName" name="ccName" tabindex="9" type="text" value="" size="22" maxlength="21">
+                      
+                    </div>
+                  </td>
+                </tr>
+              
+              <tr>
+                <td valign="middle" class="sb-setdiv-table-label">Card Number:</td>
+                <td>
+                  <div>
+                    <div class="sb-setdiv-table-field">
+                      <input id="ccNo1" name="ccNo1" tabindex="10" type="text" value="" size="4" maxlength="4" autocomplete="off">
+                      
+                        
+                        
+                        
+                          <input id="ccNo2" name="ccNo2" tabindex="11" type="text" value="" size="4" maxlength="4" autocomplete="off">
+                          <input id="ccNo3" name="ccNo3" tabindex="12" type="text" value="" size="4" maxlength="4" autocomplete="off">
+                          <input id="ccNo4" name="ccNo4" tabindex="13" type="text" value="" size="4" maxlength="4" autocomplete="off">
+                        
+                      
+                     
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td valign="middle" class="sb-setdiv-table-label">Expiry Date:</td>
+                <td>
+                  <div class="sb-setdiv-table-field">
+                    <select id="ccExpMth" name="ccExpMth" tabindex="14">
+                      <option value="" selected="selected"></option>
+                      <option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option>
+                    </select>
+                    /
+                    <select id="ccExpYr" name="ccExpYr" tabindex="15">
+                      <option value="" selected="selected"></option>
+                      <option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option><option value="32">32</option><option value="33">33</option><option value="34">34</option><option value="35">35</option><option value="36">36</option><option value="37">37</option><option value="38">38</option><option value="39">39</option><option value="40">40</option>
+                    </select>
+                    
+                  </div>
+                </td>
+              </tr>
+              
+                <tr>
+                  <td valign="middle" class="sb-setdiv-table-label">CVV:</td>
+                  <td>
+                    <div class="sb-setdiv-table-field">
+                      
+                        
+                        
+                          <input id="cvv" name="cvv" tabindex="16" type="text" value="" size="3" maxlength="3">
+                        
+                      
+                      
+                      
+                    </div>
+                    
+                  </td>
+                </tr>
+              
+              
+                <tr>
+                  <td valign="middle" class="sb-setdiv-table-label">Email:</td>
+                  <td>
+                    <div class="sb-setdiv-table-field">
+                      <input id="emailAddress" name="emailAddress" tabindex="17" type="text" value="" size="40" maxlength="39">
+                      
+                    </div>
+                  </td>
+                </tr>
+              
+            </tbody></table>
+                </div>
+
+        
+        
+      
+
+      <div class="sb-setdiv" style="border:none;">
+        <table class="sb-setdiv-table" style="border:none;">
+          
+            
+            
+          
+          <tbody><tr>
+            <td valign="top" class="sb-setdiv-table-label-top" style="padding-top:30px;">
+              <div class="sb-setdiv-table-field">
+                <button type="button" id="paymentBackBtn" class="sb-nav-btn" style="display:none;" tabindex="21">
+                  
+                    
+                    Back
+                  
+                </button>
+                <button type="button" id="paymentCancelBtn" class="sb-nav-btn" tabindex="23">
+                  
+                    
+                    Cancel
+                  
+                </button>
+              </div>
+            </td>
+              <td style="padding-top:30px;">
+                    <div class="sb-setdiv-table-field">
+                      <div style="display:inline-block; vertical-align:middle;">
+                        <button type="submit" id="paymentContinueBtn" class="sb-float-left sb-action-btn" tabindex="22">Continue</button>
+                      </div>
+              
+            </td>
+            
+              <td valign="top">
+                <div class="sb-setdiv-table-field sb-powered-by">
+                 
+                    <img src="https://payment.securepay.com.au/bill/resources/securebill/web/images/fz_sp_logo.png" border="0">
+                  </a>
+                </div>
+              </td>
+            
+          </tr>
+            </tbody></table>
+      </div>
+    </div>
+<div>
+<input type="hidden" name="_cid" value="241ed225-431f-4b22-b203-43911015d89c">
+</div></form>
+
+    </div>
+  </div>
+
+<div style="visibility: hidden; position: absolute; width: 100%; top: -10000px; left: 0px; right: 0px; transition: visibility linear 0.3s, opacity 0.3s linear; opacity: 0;"><div style="width: 100%; height: 100%; position: fixed; top: 0px; left: 0px; z-index: 2000000000; background-color: rgb(255, 255, 255); opacity: 0.5;"></div><div style="margin: 0px auto; top: 0px; left: 0px; right: 0px; position: fixed; border: 1px solid rgb(204, 204, 204); z-index: 2000000000; background-color: rgb(255, 255, 255);"><iframe title="recaptcha challenge expires in two minutes" name="c-u2wxlhsm19ik" frameborder="0" scrolling="no" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-top-navigation allow-modals allow-popups-to-escape-sandbox allow-storage-access-by-user-activation" src="https://www.google.com/recaptcha/api2/bframe?hl=en&amp;v=KmpMK968ITgSdSG_2lbUmd1o&amp;k=6Lfu7MYUAAAAAIoa1mjmAPYZCbmKT7MPjCtJv6tK&amp;bft=0dAFcWeA7cELJd7BS6OjQlF9JJ6zYb8UDz9QHVTzrErblDoLLfQMc_TQGmWuBqD6ukWoqR3-0oZ0iWhWoD9OLJus3ufFBdOEKL-w" style="width: 100%; height: 100%;"></iframe></div></div></body></html>
